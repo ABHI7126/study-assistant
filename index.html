@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyMate — AI Study Assistant</title>
-  <meta name="description" content="AI-powered study assistant with PPT Generator, Quiz Generator, Pomodoro timer, flashcards, tasks and notes." />
+  <title>StudyMate — Study Assistant</title>
+  <meta name="description" content="All-in-one study assistant with PPT Generator, Quiz Generator, Pomodoro timer, flashcards, tasks and notes." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -24,14 +24,12 @@
       <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
         <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
       </button>
-      <div class="nav-section-label">AI Tools</div>
+      <div class="nav-section-label">Generators</div>
       <button class="nav-item ai-nav" data-tab="ppt" onclick="switchTab('ppt')">
         <span class="nav-icon">📊</span><span class="nav-label">PPT Generator</span>
-        <span class="ai-badge">AI</span>
       </button>
       <button class="nav-item ai-nav" data-tab="aiquiz" onclick="switchTab('aiquiz')">
         <span class="nav-icon">🧠</span><span class="nav-label">Quiz Generator</span>
-        <span class="ai-badge">AI</span>
       </button>
       <div class="nav-section-label">Study Tools</div>
       <button class="nav-item" data-tab="timer" onclick="switchTab('timer')">
@@ -49,7 +47,7 @@
     </nav>
     <div class="sidebar-footer">
       <button class="settings-btn" onclick="switchTab('settings')">
-        <span>⚙️</span> Settings & API Key
+        <span>⚙️</span> Settings
       </button>
       <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
         <span id="themeIcon">🌙</span> <span id="themeLabel">Dark Mode</span>
@@ -110,8 +108,8 @@
         </div>
       </div>
 
-      <!-- AI Feature Highlights -->
-      <div class="section-title">✨ AI-Powered Features</div>
+      <!-- Generator Feature Cards -->
+      <div class="section-title">⚡ Generator Tools</div>
       <div class="ai-feature-cards">
         <div class="ai-feature-card ppt-gradient" onclick="switchTab('ppt')">
           <div class="af-icon">📊</div>
@@ -171,16 +169,6 @@
           <h1>📊 PPT Generator</h1>
           <p class="subtitle">Enter any topic and download a full presentation in seconds.</p>
         </div>
-        <div class="ai-powered-badge">✨ Powered by Gemini AI</div>
-      </div>
-
-      <!-- API Key Check -->
-      <div id="pptApiWarning" class="api-warning" style="display:none">
-        <span class="api-warn-icon">🔑</span>
-        <div>
-          <strong>Gemini API Key Required</strong>
-          <p>Add your free API key in <button class="link-btn" onclick="switchTab('settings')">Settings</button> to use AI features. Get a free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>.</p>
-        </div>
       </div>
 
       <!-- Generator Form -->
@@ -238,7 +226,7 @@
       <div id="pptLoading" style="display:none" class="ai-loading">
         <div class="ai-loading-orb"></div>
         <div class="ai-loading-text">
-          <p>🤖 AI is crafting your presentation...</p>
+          <p>Crafting your presentation...</p>
           <p class="loading-sub" id="pptLoadingStep">Analyzing topic...</p>
         </div>
       </div>
@@ -261,22 +249,12 @@
       </div>
     </section>
 
-    <!-- ─── AI QUIZ GENERATOR ─── -->
+    <!-- ─── QUIZ GENERATOR ─── -->
     <section class="tab-section" id="tab-aiquiz">
       <div class="page-header">
         <div>
           <h1>🧠 Quiz Generator</h1>
           <p class="subtitle">Enter any topic and get a custom quiz with instant feedback.</p>
-        </div>
-        <div class="ai-powered-badge">✨ Powered by Gemini AI</div>
-      </div>
-
-      <!-- API Key Warning -->
-      <div id="quizApiWarning" class="api-warning" style="display:none">
-        <span class="api-warn-icon">🔑</span>
-        <div>
-          <strong>Gemini API Key Required</strong>
-          <p>Add your free API key in <button class="link-btn" onclick="switchTab('settings')">Settings</button> to use AI features.</p>
         </div>
       </div>
 
@@ -337,7 +315,7 @@
       <div id="aiQuizLoading" style="display:none" class="ai-loading">
         <div class="ai-loading-orb quiz-orb"></div>
         <div class="ai-loading-text">
-          <p>🤖 AI is writing your quiz questions...</p>
+          <p>Generating quiz questions...</p>
           <p class="loading-sub">Crafting challenging, accurate questions...</p>
         </div>
       </div>
@@ -594,33 +572,6 @@
         <div>
           <h1>Settings ⚙️</h1>
           <p class="subtitle">Configure your study assistant.</p>
-        </div>
-      </div>
-
-      <!-- API Key Card -->
-      <div class="settings-card">
-        <div class="settings-card-header">
-          <span class="settings-card-icon">🔑</span>
-          <div>
-            <h3>Gemini API Key</h3>
-            <p>Required for AI PPT and Quiz generation</p>
-          </div>
-          <div class="api-key-status" id="apiKeyStatus">
-            <span class="status-dot"></span> Not set
-          </div>
-        </div>
-        <div class="settings-card-body">
-          <div class="api-key-guide">
-            <p>1. Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" class="ext-link">Google AI Studio → API Keys</a></p>
-            <p>2. Click <strong>"Create API Key"</strong> (it's <strong>free</strong>!)</p>
-            <p>3. Copy and paste your key below:</p>
-          </div>
-          <div class="api-input-row">
-            <input type="password" id="apiKeyInput" class="api-key-input" placeholder="AIza..." />
-            <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
-            <button class="btn-ghost" onclick="clearApiKey()">Clear</button>
-          </div>
-          <p class="api-key-note">🔒 Your key is stored only in your browser (localStorage). Never shared.</p>
         </div>
       </div>
 

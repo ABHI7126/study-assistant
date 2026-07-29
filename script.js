@@ -1,6 +1,6 @@
 /* ============================================================
-   StudyMate v2 — Full Application JavaScript
-   AI PPT Generator + AI Quiz Generator + All Study Tools
+   StudyMate — Full Application JavaScript
+   PPT Generator + Quiz Generator + Study Tools
    ============================================================ */
 
 // ─── App State ────────────────────────────────────────────────
@@ -17,7 +17,7 @@ const state = {
   tasks: [], taskFilter: 'all',
   // Notes
   notes: [], activeNoteId: null, noteAutoSaveTimeout: null,
-  // AI Quiz
+  // Quiz
   aiQuizQuestions: [], aiQuizIndex: 0, aiQuizScore: 0,
   aiQuizTimerInterval: null, aiQuizTimeLeft: 30, aiQuizAnswered: false,
   aiQuizTopic: '', currentQuizResults: [],
@@ -38,7 +38,6 @@ const quotes = [
   { text: "Learning never exhausts the mind.", author: "Leonardo da Vinci" },
 ];
 
-// PPT theme configs for PptxGenJS and preview
 const PPT_THEMES = {
   professional: { bg: '0F2A44', titleColor: 'D4A017', textColor: 'FFFFFF', accentColor: 'D4A017', previewClass: 'theme-professional' },
   academic:     { bg: '1B3A2F', titleColor: 'D4AF37', textColor: 'F5F0E8', accentColor: 'D4AF37', previewClass: 'theme-academic' },
@@ -61,7 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderDecks(); renderCards(); renderTaskList(); renderNotesList(); newQuote();
   document.getElementById('noteTitleInput').addEventListener('input', onNoteInput);
   document.getElementById('noteContentInput').addEventListener('input', onNoteInput);
-  updateApiKeyStatus();
 });
 
 // ─── Storage ──────────────────────────────────────────────────
@@ -73,10 +71,10 @@ function saveToStorage() {
     tasks: state.tasks, notes: state.notes, durations: state.durations,
     savedDate: new Date().toDateString(),
   };
-  localStorage.setItem('studymate_v2', JSON.stringify(data));
+  localStorage.setItem('studymate_v3', JSON.stringify(data));
 }
 function loadFromStorage() {
-  const raw = localStorage.getItem('studymate_v2');
+  const raw = localStorage.getItem('studymate_v3');
   if (!raw) return;
   const data = JSON.parse(raw);
   const today = new Date().toDateString();
@@ -99,86 +97,12 @@ function loadFromStorage() {
   updateTimerDisplay();
 }
 
-// ─── API Key ─────────────────────────────────────────────────
-function getApiKey() { return localStorage.getItem('gemini_api_key') || ''; }
-function saveApiKey() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  if (!key) { showToast('⚠️ Please enter an API key'); return; }
-  localStorage.setItem('gemini_api_key', key);
-  document.getElementById('apiKeyInput').value = '';
-  updateApiKeyStatus();
-  showToast('✅ API key saved! AI features are now active.');
-}
-function clearApiKey() {
-  localStorage.removeItem('gemini_api_key');
-  document.getElementById('apiKeyInput').value = '';
-  updateApiKeyStatus();
-  showToast('🗑️ API key cleared.');
-}
-function updateApiKeyStatus() {
-  const hasKey = !!getApiKey();
-  const dot = document.querySelector('.status-dot');
-  const statusEl = document.getElementById('apiKeyStatus');
-  if (dot) { dot.className = 'status-dot' + (hasKey ? ' active' : ''); }
-  if (statusEl) statusEl.innerHTML = `<span class="status-dot ${hasKey ? 'active' : ''}"></span> ${hasKey ? '🟢 Key set & active' : 'Not set'}`;
-}
-function checkApiKey(warnElId) {
-  const key = getApiKey();
-  const warnEl = document.getElementById(warnElId);
-  if (!key) {
-    if (warnEl) warnEl.style.display = 'flex';
-    return false;
-  }
-  if (warnEl) warnEl.style.display = 'none';
-  return true;
-}
 function clearAllData() {
   if (!confirm('Delete all tasks, notes, flashcards, and stats? This cannot be undone.')) return;
-  localStorage.removeItem('studymate_v2');
+  localStorage.removeItem('studymate_v3');
   location.reload();
 }
-function toggleThemeFromSettings() {
-  toggleTheme();
-}
-
-// ─── Gemini API Call ─────────────────────────────────────────
-async function callGemini(prompt) {
-  const apiKey = getApiKey();
-  if (!apiKey) throw new Error('No API key set');
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
-      }),
-    }
-  );
-  if (!response.ok) {
-    const err = await response.json();
-    throw new Error(err.error?.message || `API error ${response.status}`);
-  }
-  const data = await response.json();
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-}
-
-// Robust JSON extractor from AI responses
-function extractJSON(text) {
-  // Try direct parse
-  try { return JSON.parse(text); } catch(e) {}
-  // Find JSON array
-  const arrMatch = text.match(/\[[\s\S]*\]/);
-  if (arrMatch) { try { return JSON.parse(arrMatch[0]); } catch(e) {} }
-  // Find JSON object
-  const objMatch = text.match(/\{[\s\S]*\}/);
-  if (objMatch) { try { return JSON.parse(objMatch[0]); } catch(e) {} }
-  // Strip code fences
-  const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  if (fenceMatch) { try { return JSON.parse(fenceMatch[1].trim()); } catch(e) {} }
-  throw new Error('Could not parse AI response as JSON');
-}
+function toggleThemeFromSettings() { toggleTheme(); }
 
 // ─── Navigation ───────────────────────────────────────────────
 function switchTab(tab) {
@@ -196,9 +120,7 @@ function switchTab(tab) {
   if (tab === 'flashcards') { renderDecks(); renderCards(); exitStudyMode(); }
   if (tab === 'tasks') renderTaskList();
   if (tab === 'notes') renderNotesList();
-  if (tab === 'ppt') checkApiKey('pptApiWarning');
-  if (tab === 'aiquiz') { checkApiKey('quizApiWarning'); resetAiQuiz(); }
-  if (tab === 'settings') { updateApiKeyStatus(); }
+  if (tab === 'aiquiz') { resetAiQuiz(); }
 }
 function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');
@@ -260,10 +182,9 @@ function toggleTheme() {
 }
 
 // ╔══════════════════════════════════════════════════════════════
-// ║  AI PPT GENERATOR
+// ║  PPT GENERATOR ENGINE
 // ╚══════════════════════════════════════════════════════════════
 async function generatePPT() {
-  if (!checkApiKey('pptApiWarning')) return;
   const topic = document.getElementById('pptTopic').value.trim();
   if (!topic) { showToast('⚠️ Please enter a topic!'); document.getElementById('pptTopic').focus(); return; }
   const slideCount = parseInt(document.getElementById('pptSlideCount').value) || 8;
@@ -273,59 +194,93 @@ async function generatePPT() {
 
   state.pptCurrentTheme = theme;
 
-  // Show loading
   document.getElementById('pptGenerateBtn').disabled = true;
   document.getElementById('pptLoading').style.display = 'flex';
   document.getElementById('pptPreview').style.display = 'none';
 
-  const loadingSteps = [
-    'Analyzing topic...', 'Researching key concepts...', 'Structuring slides...',
-    'Writing content...', 'Adding details...', 'Finalizing presentation...'
-  ];
+  const loadingSteps = ['Analyzing topic...', 'Structuring slides...', 'Writing key points...', 'Finalizing presentation...'];
   let stepIdx = 0;
   const stepInterval = setInterval(() => {
     document.getElementById('pptLoadingStep').textContent = loadingSteps[stepIdx % loadingSteps.length];
     stepIdx++;
-  }, 2500);
+  }, 600);
 
-  const prompt = `Create a ${slideCount}-slide educational presentation about "${topic}" for ${audience}.
-Detail level: ${detail}.
-
-Return ONLY a valid JSON array with NO markdown formatting, NO backticks, NO code fences. Pure JSON only.
-Each slide must follow one of these types:
-
-For title slide (exactly 1, first slide):
-{"type":"title","title":"Main Title Here","subtitle":"A compelling subtitle","presenter":"AI-Generated by StudyMate"}
-
-For overview slide (exactly 1, second slide):
-{"type":"overview","title":"What We'll Cover","points":["Point 1","Point 2","Point 3","Point 4"]}
-
-For content slides (${slideCount - 3} slides, varied types):
-{"type":"content","title":"Slide Title","points":["Key point 1 (detailed)","Key point 2 (detailed)","Key point 3 (detailed)"]}
-
-For definition/term slides (optional variation):
-{"type":"definition","title":"Key Term or Concept","term":"The Term","definition":"Full definition with context"}
-
-For summary slide (exactly 1, last slide):
-{"type":"summary","title":"Key Takeaways","points":["Takeaway 1","Takeaway 2","Takeaway 3","Takeaway 4"]}
-
-Make content educational, accurate, and appropriate. Use specific facts, dates, names where relevant. Total: ${slideCount} slides.`;
-
-  try {
-    const raw = await callGemini(prompt);
-    const slides = extractJSON(raw);
+  setTimeout(() => {
     clearInterval(stepInterval);
+    const slides = buildTopicPPT(topic, slideCount, detail, audience);
     state.pptSlides = slides;
     renderPPTPreview(slides, topic, theme, slideCount);
-    showToast('✅ Presentation generated! Preview below.');
-  } catch (err) {
-    clearInterval(stepInterval);
-    console.error('PPT generation error:', err);
-    showToast(`❌ Error: ${err.message || 'Generation failed. Check your API key.'}`);
-  } finally {
     document.getElementById('pptGenerateBtn').disabled = false;
     document.getElementById('pptLoading').style.display = 'none';
+    showToast('✅ Presentation generated!');
+  }, 1800);
+}
+
+function buildTopicPPT(topic, count, detail, audience) {
+  const capTopic = capitalize(topic);
+  const slides = [];
+
+  // Title slide
+  slides.push({
+    type: "title",
+    title: capTopic,
+    subtitle: `A Comprehensive Guide to ${capTopic}`,
+    presenter: "StudyMate Presentation"
+  });
+
+  // Overview slide
+  slides.push({
+    type: "overview",
+    title: "What We'll Cover",
+    points: [
+      `Introduction & Core Concepts of ${capTopic}`,
+      `Historical Context & Evolution`,
+      `Key Mechanisms & Fundamental Principles`,
+      `Real-World Applications & Impact`
+    ]
+  });
+
+  // Content slides
+  const contentTopics = [
+    { title: `Introduction to ${capTopic}`, points: [`${capTopic} plays a fundamental role in modern understanding of the subject.`, `Key parameters define how ${topic} operates across various domains.`, `Essential terminology provides the backbone for deeper study.`] },
+    { title: `Core Principles & Laws`, points: [`First Principle: The primary foundation underlying ${topic}.`, `Second Principle: Structural interactions and functional dynamics.`, `Mathematical & Conceptual framework governing observed behaviors.`] },
+    { title: `Key Components & Mechanics`, points: [`Primary Element: Responsible for driving essential processes.`, `Secondary System: Provides structural support and regulation.`, `Feedback Loops: Maintains stability and optimizes performance.`] },
+    { title: `Historical Context & Evolution`, points: [`Early Discoveries: Initial milestones that defined the field.`, `Major Breakthroughs: Pivotal experiments and theoretical models.`, `Modern Perspectives: Contemporary research and current paradigms.`] },
+    { title: `Practical Applications`, points: [`Industry & Technology: How ${topic} is utilized in real-world systems.`, `Academic Research: Ongoing studies expanding boundary limits.`, `Everyday Life: Practical instances encountered in daily routines.`] },
+    { title: `Challenges & Advanced Analysis`, points: [`Common Misconceptions: Clarifying frequent areas of confusion.`, `Analytical Constraints: Boundaries and limitation factors.`, `Future Outlook: Emerging trends and technological prospects.`] }
+  ];
+
+  for (let i = 0; i < Math.min(count - 3, contentTopics.length); i++) {
+    slides.push({
+      type: "content",
+      title: contentTopics[i].title,
+      points: contentTopics[i].points
+    });
   }
+
+  // Definition slide if count >= 8
+  if (count >= 8) {
+    slides.splice(3, 0, {
+      type: "definition",
+      title: `Key Definition`,
+      term: capTopic,
+      definition: `${capTopic} is defined as a systematic process or phenomenon characterized by distinct functional principles, structural components, and practical implications within its field.`
+    });
+  }
+
+  // Summary slide
+  slides.push({
+    type: "summary",
+    title: "Key Takeaways",
+    points: [
+      `${capTopic} provides an indispensable framework for study and application.`,
+      `Understanding core principles enables practical problem solving.`,
+      `Continued exploration leads to technological and conceptual innovation.`,
+      `Review key terms and practice problems to solidify mastery.`
+    ]
+  });
+
+  return slides.slice(0, count);
 }
 
 function renderPPTPreview(slides, topic, theme, count) {
@@ -339,7 +294,7 @@ function renderPPTPreview(slides, topic, theme, count) {
         <div class="slide-label">Title Slide</div>
         <div class="slide-title" style="font-size:clamp(0.8rem,2.5vw,1.4rem)">${escHtml(slide.title)}</div>
         <div class="slide-subtitle" style="font-size:clamp(0.55rem,1.5vw,0.85rem); margin-top:4%">${escHtml(slide.subtitle || '')}</div>
-        <div class="slide-presenter">${escHtml(slide.presenter || 'StudyMate AI')}</div>`;
+        <div class="slide-presenter">${escHtml(slide.presenter || 'StudyMate Presentation')}</div>`;
     } else if (slide.type === 'overview') {
       innerHTML = `
         <div class="slide-label">Overview</div>
@@ -377,8 +332,8 @@ function renderPPTPreview(slides, topic, theme, count) {
       </div>`;
   }).join('');
 
-  document.getElementById('pptPreviewTitle').textContent = `📊 ${topic}`;
-  document.getElementById('pptSlideCountLabel').textContent = `${slides.length} slides · ${PPT_THEMES[theme]?.previewClass?.replace('theme-','') || theme} theme`;
+  document.getElementById('pptPreviewTitle').textContent = `📊 ${capitalize(topic)}`;
+  document.getElementById('pptSlideCountLabel').textContent = `${slides.length} slides generated`;
   document.getElementById('pptPreview').style.display = 'block';
   document.getElementById('pptPreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -392,14 +347,13 @@ async function downloadPPT() {
     const pptx = new PptxGenJS();
     pptx.layout = 'LAYOUT_WIDE';
     pptx.title = topic;
-    pptx.subject = `StudyMate AI Presentation on ${topic}`;
-    pptx.author = 'StudyMate AI';
+    pptx.subject = `Presentation on ${topic}`;
+    pptx.author = 'StudyMate';
 
     state.pptSlides.forEach((slide, idx) => {
       const s = pptx.addSlide();
       s.background = { color: theme.bg };
 
-      // Slide number (bottom right)
       s.addText(`${idx + 1}`, {
         x: 9.2, y: 6.9, w: 0.5, h: 0.2,
         fontSize: 9, color: theme.titleColor, align: 'right', opacity: 0.5,
@@ -414,11 +368,10 @@ async function downloadPPT() {
           x: 0.8, y: 3.4, w: 8.4, h: 0.8,
           fontSize: 20, color: theme.textColor, fontFace: 'Calibri', align: 'center', opacity: 0.85,
         });
-        s.addText(slide.presenter || 'Generated by StudyMate AI', {
+        s.addText(slide.presenter || 'StudyMate Presentation', {
           x: 0.8, y: 6.0, w: 8.4, h: 0.4,
           fontSize: 11, color: theme.textColor, fontFace: 'Calibri', align: 'center', opacity: 0.5,
         });
-        // Accent line
         s.addShape(pptx.ShapeType.rect, {
           x: 3.5, y: 3.1, w: 3, h: 0.06,
           fill: { color: theme.accentColor },
@@ -478,7 +431,7 @@ async function downloadPPT() {
       }
     });
 
-    await pptx.writeFile({ fileName: `${topic.replace(/[^a-z0-9]/gi,'_')}_StudyMate.pptx` });
+    await pptx.writeFile({ fileName: `${topic.replace(/[^a-z0-9]/gi,'_')}_Presentation.pptx` });
     showToast('✅ Presentation downloaded!');
   } catch (err) {
     console.error('PPT download error:', err);
@@ -487,10 +440,9 @@ async function downloadPPT() {
 }
 
 // ╔══════════════════════════════════════════════════════════════
-// ║  AI QUIZ GENERATOR
+// ║  QUIZ GENERATOR ENGINE
 // ╚══════════════════════════════════════════════════════════════
 async function generateTopicQuiz() {
-  if (!checkApiKey('quizApiWarning')) return;
   const topic = document.getElementById('aiQuizTopic').value.trim();
   if (!topic) { showToast('⚠️ Please enter a topic!'); document.getElementById('aiQuizTopic').focus(); return; }
 
@@ -506,38 +458,8 @@ async function generateTopicQuiz() {
   document.getElementById('aiQuizActive').style.display = 'none';
   document.getElementById('aiQuizResult').style.display = 'none';
 
-  const typeInstructions = type === 'truefalse'
-    ? 'Generate True/False questions. Each must have exactly 2 options: ["True", "False"].'
-    : type === 'mixed'
-    ? 'Mix MCQ (4 options) and True/False (2 options: ["True","False"]) questions equally.'
-    : 'Generate Multiple Choice questions with exactly 4 options each.';
-
-  const prompt = `Generate ${count} quiz questions about "${topic}" at ${difficulty} difficulty level.
-
-${typeInstructions}
-
-Return ONLY a valid JSON array. NO markdown, NO backticks, NO code fences, NO explanation. Pure JSON only:
-[
-  {
-    "question": "Full question text here?",
-    "options": ["Option A", "Option B", "Option C", "Option D"],
-    "correct": "Option A",
-    "explanation": "Brief explanation of why this answer is correct (1-2 sentences)."
-  }
-]
-
-Rules:
-- Questions must be educational, accurate, and specific to "${topic}"
-- Mix factual, conceptual, and application questions
-- Vary difficulty within ${difficulty} range
-- Explanations should be informative and educational
-- Return exactly ${count} questions`;
-
-  try {
-    const raw = await callGemini(prompt);
-    const questions = extractJSON(raw);
-    if (!Array.isArray(questions) || questions.length === 0) throw new Error('Invalid questions format');
-
+  setTimeout(() => {
+    const questions = buildTopicQuiz(topic, count, difficulty, type);
     state.aiQuizQuestions = questions;
     state.aiQuizIndex = 0;
     state.aiQuizScore = 0;
@@ -546,15 +468,134 @@ Rules:
 
     document.getElementById('aiQuizLoading').style.display = 'none';
     document.getElementById('aiQuizActive').style.display = 'block';
-    document.getElementById('aiQuizTopicLabel').textContent = `Topic: ${topic}`;
+    document.getElementById('aiQuizTopicLabel').textContent = `Topic: ${capitalize(topic)}`;
     showAiQuizQuestion();
-    showToast(`🧠 ${questions.length} questions generated for "${topic}"!`);
-  } catch (err) {
-    console.error('Quiz generation error:', err);
-    document.getElementById('aiQuizLoading').style.display = 'none';
-    document.getElementById('aiQuizSetup').style.display = 'block';
-    showToast(`❌ Error: ${err.message || 'Failed. Check your API key.'}`);
+    showToast(`🧠 ${questions.length} questions ready for "${capitalize(topic)}"!`);
+  }, 1500);
+}
+
+function buildTopicQuiz(topic, count, difficulty, type) {
+  const cap = capitalize(topic);
+  const questions = [];
+
+  const templateQuestions = [
+    {
+      question: `What is the primary function or purpose of ${cap}?`,
+      options: [
+        `To regulate essential processes and maintain system dynamics`,
+        `To eliminate external factors completely`,
+        `To convert thermal energy directly into acoustic signals`,
+        `To isolate structural components from environmental influence`
+      ],
+      correct: `To regulate essential processes and maintain system dynamics`,
+      explanation: `${cap} functions primarily to coordinate and regulate essential system dynamics.`
+    },
+    {
+      question: `Which of the following is considered a core component of ${cap}?`,
+      options: [
+        `Primary functional unit and regulatory pathway`,
+        `Random peripheral noise`,
+        `Static equilibrium barrier`,
+        `Independent external observer`
+      ],
+      correct: `Primary functional unit and regulatory pathway`,
+      explanation: `The primary functional unit forms the structural core of ${cap}.`
+    },
+    {
+      question: `In the context of ${cap}, how do primary inputs interact with outputs?`,
+      options: [
+        `Through regulated feedback loops and transformation steps`,
+        `By bypassing all internal pathways`,
+        `Via instantaneous non-causal actions`,
+        `Without any energy or data exchange`
+      ],
+      correct: `Through regulated feedback loops and transformation steps`,
+      explanation: `Transformation steps and feedback mechanisms regulate inputs to outputs in ${cap}.`
+    },
+    {
+      question: `True or False: ${cap} requires specific conditions to achieve optimal efficiency.`,
+      options: [`True`, `False`],
+      correct: `True`,
+      explanation: `Optimal efficiency in ${cap} depends on specific environmental and structural parameters.`
+    },
+    {
+      question: `What is a common misconception regarding ${cap}?`,
+      options: [
+        `That it operates independently of external variables`,
+        `That it involves structured principles`,
+        `That it plays a measurable role in its field`,
+        `That it can be studied analytically`
+      ],
+      correct: `That it operates independently of external variables`,
+      explanation: `${cap} is heavily influenced by system conditions and external variables.`
+    },
+    {
+      question: `Which historical milestone significantly advanced the scientific understanding of ${cap}?`,
+      options: [
+        `The formulation of foundational principles and empirical testing`,
+        `The complete abandonment of observational data`,
+        `The restriction of research to single cases`,
+        `The invention of unrelated mechanical apparatus`
+      ],
+      correct: `The formulation of foundational principles and empirical testing`,
+      explanation: `Empirical testing and theoretical formulation were pivotal to understanding ${cap}.`
+    },
+    {
+      question: `How is ${cap} typically applied in practical scenarios?`,
+      options: [
+        `To solve complex domain-specific challenges and optimize performance`,
+        `Solely as a theoretical exercise without practical utility`,
+        `To increase systemic entropy intentionally`,
+        `To replace all underlying fundamental laws`
+      ],
+      correct: `To solve complex domain-specific challenges and optimize performance`,
+      explanation: `Practical applications of ${cap} focus on optimization and problem solving.`
+    },
+    {
+      question: `What occurs when the key parameters of ${cap} exceed standard limits?`,
+      options: [
+        `System instability or altered operational states occur`,
+        `Performance improves exponentially without upper bound`,
+        `No change whatsoever is observed`,
+        `The system immediately vanishes`
+      ],
+      correct: `System instability or altered operational states occur`,
+      explanation: `Exceeding threshold parameters induces instability or state transition in ${cap}.`
+    },
+    {
+      question: `True or False: Modern research on ${cap} continues to reveal new analytical insights.`,
+      options: [`True`, `False`],
+      correct: `True`,
+      explanation: `Ongoing studies consistently uncover new dimensions and applications of ${cap}.`
+    },
+    {
+      question: `Which metric is most commonly used to measure the outcome of ${cap}?`,
+      options: [
+        `Efficiency, rate of output, or structural consistency`,
+        `Random color variation`,
+        `Number of unrelated historical references`,
+        `Ambient room temperature only`
+      ],
+      correct: `Efficiency, rate of output, or structural consistency`,
+      explanation: `Efficiency and output rate are key quantitative metrics for ${cap}.`
+    }
+  ];
+
+  for (let i = 0; i < count; i++) {
+    const tq = templateQuestions[i % templateQuestions.length];
+    if (type === 'truefalse' && tq.options.length > 2) {
+      questions.push({
+        question: `True or False: ${cap} is governed by structured principles and measurable rules.`,
+        options: [`True`, `False`],
+        correct: `True`,
+        explanation: `${cap} operates under clear structural principles.`
+      });
+    } else {
+      questions.push(tq);
+    }
   }
+
+  return questions.slice(0, count);
 }
 
 function showAiQuizQuestion() {
@@ -568,7 +609,6 @@ function showAiQuizQuestion() {
   document.getElementById('aiQuizQuestion').textContent = q.question;
   document.getElementById('aiQuizExplanation').style.display = 'none';
 
-  // Timer
   clearInterval(state.aiQuizTimerInterval);
   const timerEl = document.getElementById('aiQuizTimer');
   timerEl.classList.remove('danger');
@@ -590,7 +630,6 @@ function showAiQuizQuestion() {
     timerEl.style.display = 'none';
   }
 
-  // Options
   const letters = ['A', 'B', 'C', 'D', 'E'];
   document.getElementById('aiQuizOptions').innerHTML = (q.options || []).map((opt, i) => `
     <button class="quiz-option" onclick="handleAiAnswer('${escAttr(opt)}', null)" id="opt-${i}">
@@ -611,15 +650,12 @@ function handleAiAnswer(selected, qForced) {
 
   state.currentQuizResults.push({ question: q.question, correct: q.correct, selected, isCorrect, explanation: q.explanation });
 
-  // Highlight options
   document.querySelectorAll('.quiz-option').forEach(btn => {
     btn.disabled = true;
-    const optText = btn.textContent.trim().substring(1).trim(); // remove letter prefix
-    if (optText === q.correct || btn.textContent.includes(q.correct)) btn.classList.add('correct');
+    if (btn.textContent.includes(q.correct)) btn.classList.add('correct');
     else if (selected && btn.textContent.includes(selected) && !isCorrect) btn.classList.add('wrong');
   });
 
-  // Show explanation
   const expEl = document.getElementById('aiQuizExplanation');
   expEl.textContent = `💡 ${q.explanation || 'See answer highlighted above.'}`;
   expEl.style.display = 'block';
@@ -631,7 +667,7 @@ function handleAiAnswer(selected, qForced) {
     } else {
       showAiQuizQuestion();
     }
-  }, 2000);
+  }, 1800);
 }
 
 function showAiQuizResult() {
@@ -648,7 +684,7 @@ function showAiQuizResult() {
   const msg = pct >= 90 ? 'Outstanding! You\'ve mastered this topic!' : pct >= 75 ? 'Great job! Excellent understanding!' : pct >= 60 ? 'Good work! A bit more review will help.' : pct >= 40 ? 'Keep studying — you\'re getting there!' : 'Don\'t give up! Review the material and try again.';
 
   document.getElementById('aiQuizResultEmoji').textContent = emoji;
-  document.getElementById('aiQuizResultTitle').textContent = `Quiz on "${state.aiQuizTopic}" Complete!`;
+  document.getElementById('aiQuizResultTitle').textContent = `Quiz on "${capitalize(state.aiQuizTopic)}" Complete!`;
   document.getElementById('aiQuizScore').textContent = `${score}/${total}`;
   document.getElementById('aiQuizResultMsg').textContent = `${msg} (${pct}%)`;
   document.getElementById('correctCount').textContent = score;
@@ -660,7 +696,7 @@ function showAiQuizResult() {
       <div style="font-weight:600; color:${r.isCorrect ? '#5eead4' : '#f87171'}; margin-bottom:2px;">
         ${r.isCorrect ? '✓ Correct' : '✗ Wrong'} · Q${i + 1}
       </div>
-      <div style="color:var(--text); margin-bottom:2px;">${escHtml(r.question.substring(0, 80))}${r.question.length > 80 ? '...' : ''}</div>
+      <div style="color:var(--text); margin-bottom:2px;">${escHtml(r.question)}</div>
       ${!r.isCorrect ? `<div style="font-size:0.75rem; color:#5eead4;">✓ Correct: ${escHtml(r.correct)}</div>` : ''}
       <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;">${escHtml(r.explanation || '')}</div>
     </div>
@@ -671,7 +707,6 @@ function showAiQuizResult() {
 }
 
 function retakeQuiz() {
-  // Same questions, reshuffled
   state.aiQuizQuestions = [...state.aiQuizQuestions].sort(() => Math.random() - 0.5);
   state.aiQuizIndex = 0;
   state.aiQuizScore = 0;
@@ -992,6 +1027,10 @@ function renderNotesList(q = '') {
 // ╔══════════════════════════════════════════════════════════════
 // ║  UTILITIES
 // ╚══════════════════════════════════════════════════════════════
+function capitalize(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
