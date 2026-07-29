@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate — AI Study Assistant</title>
+  <meta name="description" content="AI-powered study assistant with PPT Generator, Quiz Generator, Pomodoro timer, flashcards, tasks and notes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       SIDEBAR
+  ═══════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📚</div>
+      <span>StudyMate</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+      </button>
+      <div class="nav-section-label">AI Tools</div>
+      <button class="nav-item ai-nav" data-tab="ppt" onclick="switchTab('ppt')">
+        <span class="nav-icon">📊</span><span class="nav-label">PPT Generator</span>
+        <span class="ai-badge">AI</span>
+      </button>
+      <button class="nav-item ai-nav" data-tab="aiquiz" onclick="switchTab('aiquiz')">
+        <span class="nav-icon">🧠</span><span class="nav-label">Quiz Generator</span>
+        <span class="ai-badge">AI</span>
+      </button>
+      <div class="nav-section-label">Study Tools</div>
+      <button class="nav-item" data-tab="timer" onclick="switchTab('timer')">
+        <span class="nav-icon">⏱️</span><span class="nav-label">Pomodoro</span>
+      </button>
+      <button class="nav-item" data-tab="flashcards" onclick="switchTab('flashcards')">
+        <span class="nav-icon">🃏</span><span class="nav-label">Flashcards</span>
+      </button>
+      <button class="nav-item" data-tab="tasks" onclick="switchTab('tasks')">
+        <span class="nav-icon">✅</span><span class="nav-label">Tasks</span>
+      </button>
+      <button class="nav-item" data-tab="notes" onclick="switchTab('notes')">
+        <span class="nav-icon">📝</span><span class="nav-label">Notes</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="settings-btn" onclick="switchTab('settings')">
+        <span>⚙️</span> Settings & API Key
+      </button>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+        <span id="themeIcon">🌙</span> <span id="themeLabel">Dark Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <button class="hamburger" id="hamburger" onclick="toggleSidebar()">☰</button>
+    <span class="mobile-logo">📚 StudyMate</span>
+    <div class="mobile-date" id="mobileDate"></div>
+  </header>
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- ═══════════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════════ -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ─── DASHBOARD ─── -->
+    <section class="tab-section active" id="tab-dashboard">
+      <div class="page-header">
+        <div>
+          <h1>Good <span id="greeting">Morning</span>! 👋</h1>
+          <p class="subtitle" id="dateDisplay">Ready to conquer today's study goals?</p>
+        </div>
+        <div class="header-date" id="headerDate"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card accent-purple">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-sessions">0</div>
+            <div class="stat-label">Sessions Today</div>
+          </div>
+        </div>
+        <div class="stat-card accent-teal">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-minutes">0</div>
+            <div class="stat-label">Minutes Focused</div>
+          </div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-tasks">0</div>
+            <div class="stat-label">Tasks Done</div>
+          </div>
+        </div>
+        <div class="stat-card accent-rose">
+          <div class="stat-icon">🃏</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-cards">0</div>
+            <div class="stat-label">Cards Reviewed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Feature Highlights -->
+      <div class="section-title">✨ AI-Powered Features</div>
+      <div class="ai-feature-cards">
+        <div class="ai-feature-card ppt-gradient" onclick="switchTab('ppt')">
+          <div class="af-icon">📊</div>
+          <div class="af-text">
+            <strong>PPT Generator</strong>
+            <span>Enter any topic → get a full presentation instantly</span>
+          </div>
+          <div class="af-arrow">→</div>
+        </div>
+        <div class="ai-feature-card quiz-gradient" onclick="switchTab('aiquiz')">
+          <div class="af-icon">🧠</div>
+          <div class="af-text">
+            <strong>Quiz Generator</strong>
+            <span>Enter any topic → get custom quiz questions</span>
+          </div>
+          <div class="af-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="section-title">Quick Actions</div>
+      <div class="quick-actions">
+        <button class="quick-card" onclick="switchTab('timer')">
+          <div class="quick-icon">⏱️</div>
+          <div class="quick-text"><strong>Start Focus Session</strong><span>25 min Pomodoro</span></div>
+        </button>
+        <button class="quick-card" onclick="switchTab('tasks')">
+          <div class="quick-icon">➕</div>
+          <div class="quick-text"><strong>Add Task</strong><span>Plan your study</span></div>
+        </button>
+        <button class="quick-card" onclick="switchTab('flashcards')">
+          <div class="quick-icon">🃏</div>
+          <div class="quick-text"><strong>Review Cards</strong><span>Test your memory</span></div>
+        </button>
+        <button class="quick-card" onclick="switchTab('notes')">
+          <div class="quick-icon">📝</div>
+          <div class="quick-text"><strong>Take Notes</strong><span>Capture ideas</span></div>
+        </button>
+      </div>
+
+      <div class="section-title">Today's Tasks</div>
+      <div id="dashboard-tasks-preview" class="dashboard-tasks"></div>
+
+      <div class="quote-card">
+        <div class="quote-icon">💡</div>
+        <div>
+          <p class="quote-text" id="quoteText">"The secret of getting ahead is getting started."</p>
+          <p class="quote-author" id="quoteAuthor">— Mark Twain</p>
+        </div>
+        <button class="quote-refresh" onclick="newQuote()" title="New quote">🔄</button>
+      </div>
+    </section>
+
+    <!-- ─── PPT GENERATOR ─── -->
+    <section class="tab-section" id="tab-ppt">
+      <div class="page-header">
+        <div>
+          <h1>📊 PPT Generator</h1>
+          <p class="subtitle">Enter any topic and download a full presentation in seconds.</p>
+        </div>
+        <div class="ai-powered-badge">✨ Powered by Gemini AI</div>
+      </div>
+
+      <!-- API Key Check -->
+      <div id="pptApiWarning" class="api-warning" style="display:none">
+        <span class="api-warn-icon">🔑</span>
+        <div>
+          <strong>Gemini API Key Required</strong>
+          <p>Add your free API key in <button class="link-btn" onclick="switchTab('settings')">Settings</button> to use AI features. Get a free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>.</p>
+        </div>
+      </div>
+
+      <!-- Generator Form -->
+      <div class="generator-card">
+        <div class="gen-form-grid">
+          <div class="form-group full-span">
+            <label>📚 Topic or Subject</label>
+            <input type="text" id="pptTopic" class="gen-input large-input"
+              placeholder="e.g. Photosynthesis, World War 2, Machine Learning, Newton's Laws..."
+              onkeydown="if(event.key==='Enter') generatePPT()" />
+          </div>
+          <div class="form-group">
+            <label>📑 Number of Slides</label>
+            <select id="pptSlideCount" class="gen-select">
+              <option value="5">5 slides (Quick)</option>
+              <option value="8" selected>8 slides (Standard)</option>
+              <option value="10">10 slides (Detailed)</option>
+              <option value="12">12 slides (Comprehensive)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🎨 Presentation Theme</label>
+            <select id="pptTheme" class="gen-select">
+              <option value="professional">🔵 Professional (Navy & Gold)</option>
+              <option value="academic">🟢 Academic (Forest Green)</option>
+              <option value="dark">⚫ Dark Mode</option>
+              <option value="vibrant">🟣 Vibrant (Purple)</option>
+              <option value="minimal">⚪ Minimal (Clean White)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>📊 Content Level</label>
+            <select id="pptDetail" class="gen-select">
+              <option value="brief">Brief (key points only)</option>
+              <option value="standard" selected>Standard (balanced)</option>
+              <option value="detailed">Detailed (comprehensive)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🎯 Target Audience</label>
+            <select id="pptAudience" class="gen-select">
+              <option value="students">Students</option>
+              <option value="beginners">Beginners</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-generate" id="pptGenerateBtn" onclick="generatePPT()">
+          <span class="btn-gen-icon">✨</span> Generate Presentation
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div id="pptLoading" style="display:none" class="ai-loading">
+        <div class="ai-loading-orb"></div>
+        <div class="ai-loading-text">
+          <p>🤖 AI is crafting your presentation...</p>
+          <p class="loading-sub" id="pptLoadingStep">Analyzing topic...</p>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div id="pptPreview" style="display:none">
+        <div class="preview-action-bar">
+          <div>
+            <h3 id="pptPreviewTitle">Presentation Preview</h3>
+            <p class="preview-subtitle" id="pptSlideCountLabel">8 slides generated</p>
+          </div>
+          <div class="preview-actions">
+            <button class="btn-ghost" onclick="generatePPT()">🔄 Regenerate</button>
+            <button class="btn-primary download-btn" id="pptDownloadBtn" onclick="downloadPPT()">
+              ⬇️ Download .pptx
+            </button>
+          </div>
+        </div>
+        <div id="pptSlidesContainer" class="ppt-slides-container"></div>
+      </div>
+    </section>
+
+    <!-- ─── AI QUIZ GENERATOR ─── -->
+    <section class="tab-section" id="tab-aiquiz">
+      <div class="page-header">
+        <div>
+          <h1>🧠 Quiz Generator</h1>
+          <p class="subtitle">Enter any topic and get a custom quiz with instant feedback.</p>
+        </div>
+        <div class="ai-powered-badge">✨ Powered by Gemini AI</div>
+      </div>
+
+      <!-- API Key Warning -->
+      <div id="quizApiWarning" class="api-warning" style="display:none">
+        <span class="api-warn-icon">🔑</span>
+        <div>
+          <strong>Gemini API Key Required</strong>
+          <p>Add your free API key in <button class="link-btn" onclick="switchTab('settings')">Settings</button> to use AI features.</p>
+        </div>
+      </div>
+
+      <!-- Setup -->
+      <div id="aiQuizSetup">
+        <div class="generator-card">
+          <div class="gen-form-grid">
+            <div class="form-group full-span">
+              <label>🎯 Topic or Subject</label>
+              <input type="text" id="aiQuizTopic" class="gen-input large-input"
+                placeholder="e.g. Human Digestive System, Algebra, Indian History, Python OOP..."
+                onkeydown="if(event.key==='Enter') generateTopicQuiz()" />
+            </div>
+            <div class="form-group">
+              <label>❓ Number of Questions</label>
+              <select id="aiQuizCount" class="gen-select">
+                <option value="5">5 questions</option>
+                <option value="10" selected>10 questions</option>
+                <option value="15">15 questions</option>
+                <option value="20">20 questions</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>⚡ Difficulty Level</label>
+              <select id="aiQuizDifficulty" class="gen-select">
+                <option value="easy">🟢 Easy</option>
+                <option value="medium" selected>🟡 Medium</option>
+                <option value="hard">🔴 Hard</option>
+                <option value="mixed">🌈 Mixed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>📝 Question Type</label>
+              <select id="aiQuizType" class="gen-select">
+                <option value="mcq" selected>Multiple Choice (MCQ)</option>
+                <option value="truefalse">True / False</option>
+                <option value="mixed">Mixed Types</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>⏱️ Time per Question (sec)</label>
+              <select id="aiQuizTimePerQ" class="gen-select">
+                <option value="20">20 seconds (Fast)</option>
+                <option value="30" selected>30 seconds</option>
+                <option value="45">45 seconds</option>
+                <option value="60">60 seconds (Relaxed)</option>
+                <option value="0">No timer</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-generate" onclick="generateTopicQuiz()">
+            <span class="btn-gen-icon">🚀</span> Generate Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div id="aiQuizLoading" style="display:none" class="ai-loading">
+        <div class="ai-loading-orb quiz-orb"></div>
+        <div class="ai-loading-text">
+          <p>🤖 AI is writing your quiz questions...</p>
+          <p class="loading-sub">Crafting challenging, accurate questions...</p>
+        </div>
+      </div>
+
+      <!-- Quiz Active -->
+      <div id="aiQuizActive" style="display:none">
+        <div class="quiz-header-row">
+          <div>
+            <div class="quiz-progress-text" id="aiQuizProgressText">Question 1 of 10</div>
+            <div class="quiz-topic-label" id="aiQuizTopicLabel">Topic: Photosynthesis</div>
+          </div>
+          <div class="quiz-header-right">
+            <div class="quiz-timer" id="aiQuizTimer">30s</div>
+            <button class="btn-ghost small-btn" onclick="endQuizEarly()">End Quiz</button>
+          </div>
+        </div>
+        <div class="quiz-progress-bar">
+          <div id="aiQuizProgressFill" class="quiz-progress-fill"></div>
+        </div>
+        <div class="quiz-question-card">
+          <div class="quiz-q-number" id="aiQuizQNumber">Q1</div>
+          <p class="quiz-question" id="aiQuizQuestion"></p>
+        </div>
+        <div id="aiQuizOptions" class="quiz-options"></div>
+        <div id="aiQuizExplanation" class="quiz-explanation" style="display:none"></div>
+      </div>
+
+      <!-- Result -->
+      <div id="aiQuizResult" style="display:none">
+        <div class="quiz-result-card">
+          <div class="quiz-result-emoji" id="aiQuizResultEmoji">🎉</div>
+          <h2 id="aiQuizResultTitle">Quiz Complete!</h2>
+          <div class="quiz-score" id="aiQuizScore">8/10</div>
+          <p id="aiQuizResultMsg">Excellent work!</p>
+          <div class="quiz-result-stats">
+            <div class="result-stat correct-stat">
+              <span id="correctCount">8</span> Correct
+            </div>
+            <div class="result-stat wrong-stat">
+              <span id="wrongCount">2</span> Wrong
+            </div>
+            <div class="result-stat pct-stat">
+              <span id="pctCount">80%</span> Score
+            </div>
+          </div>
+          <div class="quiz-result-breakdown" id="aiQuizBreakdown"></div>
+          <div class="result-btns">
+            <button class="btn-primary" onclick="retakeQuiz()">🔄 Retake Quiz</button>
+            <button class="btn-ghost" onclick="resetAiQuiz()">📝 New Topic</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── POMODORO TIMER ─── -->
+    <section class="tab-section" id="tab-timer">
+      <div class="page-header">
+        <div>
+          <h1>Pomodoro Timer ⏱️</h1>
+          <p class="subtitle">Stay focused, take breaks, repeat.</p>
+        </div>
+      </div>
+      <div class="timer-mode-tabs">
+        <button class="mode-tab active" id="mode-focus" onclick="setTimerMode('focus')">🧠 Focus</button>
+        <button class="mode-tab" id="mode-short" onclick="setTimerMode('short')">☕ Short Break</button>
+        <button class="mode-tab" id="mode-long" onclick="setTimerMode('long')">🌿 Long Break</button>
+      </div>
+      <div class="timer-wrapper">
+        <div class="timer-ring-container">
+          <svg class="timer-svg" viewBox="0 0 200 200">
+            <circle class="timer-track" cx="100" cy="100" r="90" />
+            <circle class="timer-progress" id="timerProgress" cx="100" cy="100" r="90"
+              stroke-dasharray="565.48" stroke-dashoffset="0" />
+          </svg>
+          <div class="timer-center">
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-mode-label" id="timerModeLabel">Focus Time</div>
+          </div>
+        </div>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn secondary" onclick="resetTimer()" title="Reset">⟳</button>
+        <button class="timer-btn primary" id="startStopBtn" onclick="toggleTimer()">▶ Start</button>
+        <button class="timer-btn secondary" onclick="skipTimer()" title="Skip">⏭</button>
+      </div>
+      <div class="session-dots">
+        <span class="session-label">Sessions:</span>
+        <div id="sessionDots" class="dots-row"></div>
+      </div>
+      <div class="timer-settings">
+        <div class="settings-title">⚙️ Customize</div>
+        <div class="settings-row">
+          <label>Focus (min)</label>
+          <input type="number" id="focusDuration" value="25" min="1" max="99" onchange="updateDurations()" />
+        </div>
+        <div class="settings-row">
+          <label>Short Break (min)</label>
+          <input type="number" id="shortBreakDuration" value="5" min="1" max="30" onchange="updateDurations()" />
+        </div>
+        <div class="settings-row">
+          <label>Long Break (min)</label>
+          <input type="number" id="longBreakDuration" value="15" min="1" max="60" onchange="updateDurations()" />
+        </div>
+        <div class="settings-row">
+          <label>Sound Alert</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="soundToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FLASHCARDS ─── -->
+    <section class="tab-section" id="tab-flashcards">
+      <div class="page-header">
+        <div>
+          <h1>Flashcards 🃏</h1>
+          <p class="subtitle">Create, review, and master any topic.</p>
+        </div>
+        <button class="btn-primary" onclick="showCardForm()">+ New Card</button>
+      </div>
+      <div class="deck-row">
+        <div class="deck-label">📂 Deck:</div>
+        <div id="deckTabs" class="deck-tabs"></div>
+        <button class="deck-add-btn" onclick="addDeck()">+ New Deck</button>
+      </div>
+      <div class="card-form" id="cardForm" style="display:none">
+        <h3>✏️ Add New Card</h3>
+        <div class="form-group">
+          <label>Front (Question)</label>
+          <textarea id="cardFront" placeholder="e.g. What is Newton's 2nd Law?" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Back (Answer)</label>
+          <textarea id="cardBack" placeholder="e.g. F = ma — Force equals mass times acceleration" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <button class="btn-primary" onclick="saveCard()">Save Card</button>
+          <button class="btn-ghost" onclick="hideCardForm()">Cancel</button>
+        </div>
+      </div>
+      <div id="studyMode" style="display:none">
+        <div class="study-progress-bar">
+          <div id="studyProgressFill" class="study-progress-fill"></div>
+        </div>
+        <p class="study-counter" id="studyCounter">Card 1 of 5</p>
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="flashcard-inner" id="flashcardInner">
+            <div class="flashcard-front">
+              <div class="card-side-label">Question</div>
+              <p id="cardFrontText"></p>
+              <div class="flip-hint">👆 Tap to reveal answer</div>
+            </div>
+            <div class="flashcard-back">
+              <div class="card-side-label">Answer</div>
+              <p id="cardBackText"></p>
+            </div>
+          </div>
+        </div>
+        <div class="study-controls" id="studyControls" style="display:none">
+          <button class="btn-wrong" onclick="rateCard('wrong')">✗ Missed</button>
+          <button class="btn-hard" onclick="rateCard('hard')">~ Hard</button>
+          <button class="btn-correct" onclick="rateCard('correct')">✓ Got It</button>
+        </div>
+      </div>
+      <div id="cardsContainer">
+        <div class="section-title-row">
+          <div class="section-title" id="deckCardCount">Cards in this deck</div>
+          <button class="btn-primary" id="startStudyBtn" onclick="startStudyMode()" style="display:none">▶ Study Now</button>
+        </div>
+        <div id="cardsGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- ─── TASKS ─── -->
+    <section class="tab-section" id="tab-tasks">
+      <div class="page-header">
+        <div>
+          <h1>Study Tasks ✅</h1>
+          <p class="subtitle">Organize what you need to accomplish.</p>
+        </div>
+      </div>
+      <div class="task-input-card">
+        <div class="task-input-row">
+          <input type="text" id="taskInput" class="task-input" placeholder="e.g. Read Chapter 4 of Physics..." onkeydown="if(event.key==='Enter') addTask()" />
+          <select id="taskPriority" class="priority-select">
+            <option value="high">🔴 High</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <select id="taskSubject" class="subject-select">
+            <option value="general">📚 General</option>
+            <option value="math">📐 Math</option>
+            <option value="science">🔬 Science</option>
+            <option value="history">📜 History</option>
+            <option value="english">📖 English</option>
+            <option value="cs">💻 CS</option>
+          </select>
+        </div>
+        <button class="btn-primary full-width" onclick="addTask()">➕ Add Task</button>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" onclick="filterTasks('all')">All</button>
+        <button class="filter-btn" data-filter="active" onclick="filterTasks('active')">Active</button>
+        <button class="filter-btn" data-filter="done" onclick="filterTasks('done')">Done</button>
+        <button class="filter-btn" data-filter="high" onclick="filterTasks('high')">🔴 High</button>
+      </div>
+      <div id="taskList" class="task-list"></div>
+    </section>
+
+    <!-- ─── NOTES ─── -->
+    <section class="tab-section" id="tab-notes">
+      <div class="page-header">
+        <div>
+          <h1>Study Notes 📝</h1>
+          <p class="subtitle">Capture and organize your thoughts.</p>
+        </div>
+        <button class="btn-primary" onclick="newNote()">+ New Note</button>
+      </div>
+      <div class="notes-layout">
+        <div class="notes-sidebar">
+          <input type="text" class="notes-search" id="notesSearch" placeholder="🔍 Search notes..." oninput="searchNotes()" />
+          <div id="notesList" class="notes-list"></div>
+        </div>
+        <div class="note-editor" id="noteEditor">
+          <div class="note-editor-empty" id="noteEditorEmpty">
+            <span>📝</span><p>Select a note or create a new one</p>
+          </div>
+          <div id="noteEditorContent" style="display:none; height:100%; display:flex; flex-direction:column; gap:12px;">
+            <input type="text" id="noteTitleInput" class="note-title-input" placeholder="Note title..." />
+            <div class="note-toolbar">
+              <select id="noteColor" onchange="updateNoteColor()">
+                <option value="#7c3aed">🟣 Purple</option>
+                <option value="#0d9488">🟢 Teal</option>
+                <option value="#d97706">🟡 Amber</option>
+                <option value="#dc2626">🔴 Red</option>
+                <option value="#2563eb">🔵 Blue</option>
+              </select>
+              <button class="toolbar-btn" onclick="deleteCurrentNote()">🗑️ Delete</button>
+            </div>
+            <textarea id="noteContentInput" class="note-content-input" placeholder="Start writing your notes here...&#10;&#10;💡 Tip: Use bullet points, headings, or anything that helps you remember!"></textarea>
+            <div class="note-save-row">
+              <span class="note-autosave" id="noteSaveStatus">✓ Auto-saved</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SETTINGS ─── -->
+    <section class="tab-section" id="tab-settings">
+      <div class="page-header">
+        <div>
+          <h1>Settings ⚙️</h1>
+          <p class="subtitle">Configure your study assistant.</p>
+        </div>
+      </div>
+
+      <!-- API Key Card -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <span class="settings-card-icon">🔑</span>
+          <div>
+            <h3>Gemini API Key</h3>
+            <p>Required for AI PPT and Quiz generation</p>
+          </div>
+          <div class="api-key-status" id="apiKeyStatus">
+            <span class="status-dot"></span> Not set
+          </div>
+        </div>
+        <div class="settings-card-body">
+          <div class="api-key-guide">
+            <p>1. Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" class="ext-link">Google AI Studio → API Keys</a></p>
+            <p>2. Click <strong>"Create API Key"</strong> (it's <strong>free</strong>!)</p>
+            <p>3. Copy and paste your key below:</p>
+          </div>
+          <div class="api-input-row">
+            <input type="password" id="apiKeyInput" class="api-key-input" placeholder="AIza..." />
+            <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
+            <button class="btn-ghost" onclick="clearApiKey()">Clear</button>
+          </div>
+          <p class="api-key-note">🔒 Your key is stored only in your browser (localStorage). Never shared.</p>
+        </div>
+      </div>
+
+      <!-- Theme Settings -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <span class="settings-card-icon">🎨</span>
+          <div>
+            <h3>Appearance</h3>
+            <p>Customize the look and feel</p>
+          </div>
+        </div>
+        <div class="settings-card-body">
+          <div class="settings-row">
+            <label>Dark Mode</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="darkModeToggle" checked onchange="toggleThemeFromSettings()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Management -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <span class="settings-card-icon">💾</span>
+          <div>
+            <h3>Data</h3>
+            <p>Manage your saved data</p>
+          </div>
+        </div>
+        <div class="settings-card-body">
+          <div class="settings-row">
+            <label>Clear All Data</label>
+            <button class="btn-danger" onclick="clearAllData()">🗑️ Clear Data</button>
+          </div>
+          <p class="api-key-note">⚠️ This will delete all tasks, notes, flashcards, and stats.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- PptxGenJS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
