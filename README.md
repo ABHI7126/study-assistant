@@ -6,13 +6,14 @@
 
 ## 🔗 Submission & Evaluation Links
 
-- **Live Web App**: [https://abhi7126.github.io/study-assistant/](https://abhi7126.github.io/study-assistant/)
+- **Live Web App (Vercel)**: [https://studymate-ai-assistant.vercel.app](https://studymate-ai-assistant.vercel.app)
+- **Live Web App (GitHub Pages)**: [https://abhi7126.github.io/study-assistant/](https://abhi7126.github.io/study-assistant/)
 - **GitHub Repository**: [https://github.com/ABHI7126/study-assistant](https://github.com/ABHI7126/study-assistant)
 
 ### 📋 Student & Project Details
 - **Student Name**: Abhi (ABHI7126)
 - **Project Name**: StudyMate — AI-Powered Study Assistant
-- **Primary Tech Stack**: HTML5, Vanilla CSS3, JavaScript (ES6+), Google Gemini API, PptxGenJS
+- **Primary Tech Stack**: HTML5, Vanilla CSS3, JavaScript (ES6+), Google Gemini API, PptxGenJS, Vercel
 
 ---
 
@@ -62,17 +63,21 @@
 
 ---
 
-## 🛠️ How to Run Locally
+## ⚡ Deployment Options
 
-1. Clone or download the repository:
-   ```bash
-   git clone https://github.com/ABHI7126/study-assistant.git
-   ```
-2. Open `index.html` in any modern web browser.
-3. To enable AI features:
-   - Go to the **Settings ⚙️** tab inside the app.
-   - Enter your free [Google Gemini API Key](https://aistudio.google.com/app/apikey).
-   - Click **Save Key**.
+### Deploying to Vercel
+
+#### Option A: Via Vercel Dashboard (Recommended)
+1. Push your code to GitHub (`git push origin main`).
+2. Go to [Vercel Dashboard](https://vercel.com/new).
+3. Click **Import Repository** and select `ABHI7126/study-assistant`.
+4. Click **Deploy**! Vercel will automatically detect `vercel.json` and deploy your app instantly.
+
+#### Option B: Via Vercel CLI
+```bash
+npx vercel
+```
+Follow the interactive prompts to log in and deploy directly from your terminal.
 
 ---
 
