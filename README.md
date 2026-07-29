@@ -6,7 +6,7 @@
 
 ## 🔗 Submission & Evaluation Links
 
-- **🚀 Live Deployed App (Vercel)**: [https://vercel.com/abhi7126s-projects/study-assistant/2FRp9eHjD4S4iZ2vD3SK8Vpesmmy](https://vercel.com/abhi7126s-projects/study-assistant/2FRp9eHjD4S4iZ2vD3SK8Vpesmmy)
+- **🚀 Live Deployed App**: https://abhi7126.github.io/study-assistant/
 - **💻 GitHub Repository**: [https://github.com/ABHI7126/study-assistant](https://github.com/ABHI7126/study-assistant)
 
 ### 📋 Student & Project Details
